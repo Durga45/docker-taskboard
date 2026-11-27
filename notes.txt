@@ -1,0 +1,11 @@
+Browser → Frontend (nginx) → Backend (Flask) → Database (Postgres)
+                                            → Cache (Redis)
+
+
+docker compose logs backend
+docker compose logs -f db            # -f = live logs
+docker compose exec db sh
+docker compose exec backend sh
+docker compose restart redis
+docker compose stop frontend
+docker compose build backend

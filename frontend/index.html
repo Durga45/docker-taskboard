@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Taskboard</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px}
+  form{display:flex;gap:8px}
+  input{flex:1;padding:8px}
+  button{padding:8px 12px;cursor:pointer}
+  li{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+  .done span{text-decoration:line-through;opacity:.6}
+  small{opacity:.7}
+</style>
+</head>
+<body>
+<h1>Docker Taskboard</h1>
+<small id="visits">visits: ...</small>
+<form id="f"><input id="t" placeholder="New task" autocomplete="off"><button>Add</button></form>
+<ul id="list"></ul>
+<script>
+const api = (p, o) => fetch('/api' + p, o).then(r => r.json());
+async function load() {
+  const tasks = await api('/tasks');
+  const ul = document.getElementById('list');
+  ul.innerHTML = '';
+  tasks.forEach(t => {
+    const li = document.createElement('li');
+    if (t.done) li.className = 'done';
+    const s = document.createElement('span');
+    s.textContent = t.title;
+    s.style.cursor = 'pointer';
+    s.onclick = () => api('/tasks/' + t.id + '/toggle', {method: 'POST'}).then(load);
+    const b = document.createElement('button');
+    b.textContent = 'x';
+    b.onclick = () => api('/tasks/' + t.id, {method: 'DELETE'}).then(load);
+    li.append(s, b);
+    ul.append(li);
+  });
+  const v = await api('/visits');
+  document.getElementById('visits').textContent = 'visits: ' + v.visits;
+}
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const i = document.getElementById('t');
+  await api('/tasks', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({title: i.value})});
+  i.value = '';
+  load();
+};
+load();
+</script>
+</body>
+</html>
