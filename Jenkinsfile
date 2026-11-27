@@ -8,5 +8,10 @@ pipeline {
                 sh 'ls -la'
             }
         }
+        stage('Docker check') {
+            steps {
+                sh 'docker version'
+            }
+        }
     }
 }
