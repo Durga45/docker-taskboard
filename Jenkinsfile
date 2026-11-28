@@ -29,6 +29,7 @@ pipeline {
                 '''
             }
         }
+
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
@@ -45,10 +46,11 @@ pipeline {
                 }
             }
         }
-        post {
+    }
+
+    post {
         always {
             sh 'docker logout || true'
         }
-    }
     }
 }
