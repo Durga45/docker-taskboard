@@ -29,5 +29,26 @@ pipeline {
                 '''
             }
         }
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DH_USER',
+                    passwordVariable: 'DH_TOKEN'
+                )]) {
+                    sh '''
+                        TAG=$(git rev-parse --short HEAD)
+                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+                        docker push $DOCKERHUB_USER/taskboard-api:$TAG
+                        docker push $DOCKERHUB_USER/taskboard-web:$TAG
+                    '''
+                }
+            }
+        }
+        post {
+        always {
+            sh 'docker logout || true'
+        }
+    }
     }
 }
